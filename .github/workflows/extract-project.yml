@@ -1,3 +1,4 @@
+
 name: Extract JISR Project
 
 on:
@@ -13,23 +14,48 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract project files
+      - name: Setup extraction tools
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Extract JISR project
         run: |
+          set -e
+
           if [ ! -f jisr-v1.zip ]; then
-            echo "JISR ZIP file not found"
+            echo "ERROR: jisr-v1.zip was not found"
             exit 1
           fi
 
-          unzip -oq jisr-v1.zip -d .
-          rm jisr-v1.zip
+          mkdir -p /tmp/jisr-project
+          unzip -oq jisr-v1.zip -d /tmp/jisr-project
+
+          cp -a /tmp/jisr-project/. .
+
+          rm -f jisr-v1.zip
+
+          # Do not create or modify GitHub workflow files.
+          rm -f .github/workflows/collect-opportunities.yml
+
+          echo "Project extraction completed."
+
+      - name: Commit project files
+        run: |
+          set -e
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-rm -f .github/workflows/collect-opportunities.yml
-          git add -A
 
-          if ! git diff --cached --quiet; then
-            git commit -m "Extract JISR project files"
-            git push
+          # Stage all project files except GitHub workflow files.
+          git add -A -- .
+          git reset -- .github/workflows/ 2>/dev/null || true
+
+          if git diff --cached --quiet; then
+            echo "No project changes to commit."
+            exit 0
           fi
+
+          git commit -m "Install JISR project source files"
+          git push origin HEAD:main
