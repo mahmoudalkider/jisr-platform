@@ -1,0 +1,20 @@
+export type Opportunity = {
+  id: string;
+  title: string;
+  organization: string;
+  description: string | null;
+  opportunity_type: "job" | "internship";
+  work_mode: "remote" | "onsite" | "hybrid" | "unspecified";
+  country: string | null;
+  city: string | null;
+  source_name: string;
+  source_url: string;
+  apply_url: string | null;
+  published_at: string | null;
+  deadline: string | null;
+  employment_type: string | null;
+  experience_level: string | null;
+  eligibility: string | null;
+  status: string;
+  verified_at: string | null;
+};
